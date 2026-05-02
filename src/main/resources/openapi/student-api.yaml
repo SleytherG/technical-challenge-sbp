@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Student Reactive API
+  version: 1.0.0
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: Students
+    description: Operaciones de alumnos
+
+paths:
+  /students:
+    post:
+      tags:
+        - Students
+      summary: Registrar alumno
+      operationId: createStudent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStudentRequest'
+      responses:
+        '201':
+          description: Alumno creado correctamente.
+        '400':
+          description: Request invalido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '409':
+          description: Alumno duplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Students
+      summary: Obtener alumnos por estado
+      operationId: getStudentsByStatus
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+              - INACTIVE
+      responses:
+        '200':
+          description: Lista de alumnos obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentResponse'
+
+components:
+  schemas:
+    CreateStudentRequest:
+      type: object
+      required:
+        - name
+        - lastname
+        - status
+        - age
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 20
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastname:
+          type: string
+          minLength: 1
+          maxLength: 100
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE]
+        age:
+          type: integer
+          minimum: 0
+          maximum: 120
+
+    StudentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        lastname:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE]
+        age:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

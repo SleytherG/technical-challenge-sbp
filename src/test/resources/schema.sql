@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS students (
+    id VARCHAR(20) PRIMARY KEY,
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    age INT NOT NULL
+);

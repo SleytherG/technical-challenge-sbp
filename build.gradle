@@ -1,0 +1,74 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.14'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.openapi.generator' version '7.11.0'
+}
+
+group = 'com.codechallenge.sbp'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+	implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.5'
+	implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+	implementation 'jakarta.validation:jakarta.validation-api'
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	runtimeOnly 'io.r2dbc:r2dbc-h2'
+	runtimeOnly 'com.h2database:h2'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'io.projectreactor:reactor-test'
+	testCompileOnly 'org.projectlombok:lombok'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.named("compileJava") {
+	dependsOn tasks.named("openApiGenerate")
+}
+
+openApiGenerate {
+	generatorName.set("spring")
+	inputSpec.set("$rootDir/src/main/resources/openapi/student-api.yaml")
+	outputDir.set("$buildDir/generated")
+	apiPackage.set("com.codechallenge.studentservice.api")
+	modelPackage.set("com.codechallenge.studentservice.api.model")
+	invokerPackage.set("com.codechallenge.studentservice.api.invoker")
+	configOptions.set([
+			reactive: "true",
+			interfaceOnly: "true",
+			useSpringBoot3: "true",
+			useTags: "true",
+			skipDefaultInterface: "false",
+			performBeanValidation: "true",
+			serializableModel: "true"
+	])
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs += ["$buildDir/generated/src/main/java"]
+		}
+	}
+}
